@@ -14,30 +14,28 @@ function getVideoID(value) {
 
     if (url.protocol !== "https:") return null;
 
-    const host = url.hostname.toLowerCase();
     let id = "";
 
-    if (host === "youtu.be") {
+    if (url.hostname === "youtu.be") {
       id = url.pathname.split("/")[1];
     } else if (
       ["youtube.com", "www.youtube.com",
-       "m.youtube.com", "music.youtube.com"].includes(host)
+       "m.youtube.com", "music.youtube.com"].includes(url.hostname)
     ) {
       if (url.pathname === "/watch") {
-        id = url.searchParams.get("v") || "";
+        id = url.searchParams.get("v");
       } else {
         const parts = url.pathname.split("/");
         if (["embed", "shorts", "live"].includes(parts[1])) {
-          id = parts[2] || "";
+          id = parts[2];
         }
       }
-    } else {
-      return null;
     }
 
-    return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    return /^[a-zA-Z0-9_-]{11}$/.test(id || "")
+      ? id : null;
 
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -47,38 +45,49 @@ function createPlayer(id, number) {
   card.className = "video-card";
 
   const title = document.createElement("p");
-  title.textContent = "VIDEO PLAYER " + number;
+  title.textContent = "SCREEN " + number;
 
-  const iframe = document.createElement("iframe");
+  const play = document.createElement("button");
+  play.textContent = "▶ PLAY VIDEO";
 
-  iframe.title = "YouTube video player " + number;
-  iframe.loading = "lazy";
-  iframe.referrerPolicy = "strict-origin-when-cross-origin";
-  iframe.allow =
-    "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";
-  iframe.allowFullscreen = true;
+  play.style.width = "100%";
+  play.style.marginBottom = "5px";
 
-  iframe.src =
-    "https://www.youtube-nocookie.com/embed/" +
-    encodeURIComponent(id) +
-    "?playsinline=1&controls=1&autoplay=0";
+  const container = document.createElement("div");
+
+  play.addEventListener("click", () => {
+    if (container.querySelector("iframe")) return;
+
+    const iframe = document.createElement("iframe");
+
+    iframe.src =
+      "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(id) +
+      "?playsinline=1&controls=1&autoplay=1";
+
+    iframe.title = "Video screen " + number;
+    iframe.allow =
+      "autoplay; encrypted-media; picture-in-picture";
+    iframe.allowFullscreen = true;
+
+    container.appendChild(iframe);
+    play.textContent = "PLAYER LOADED";
+  });
 
   card.appendChild(title);
-  card.appendChild(iframe);
+  card.appendChild(play);
+  card.appendChild(container);
 
   return card;
 }
 
-function generatePlayers() {
+generateBtn.addEventListener("click", () => {
   const id = getVideoID(input.value);
 
   if (!id) {
-    status.textContent = "ERROR: Enter a valid YouTube URL.";
+    status.textContent = "Invalid YouTube URL!";
     return;
   }
-
-  generateBtn.disabled = true;
-  status.textContent = "Creating video players...";
 
   grid.replaceChildren();
 
@@ -91,17 +100,11 @@ function generatePlayers() {
   grid.appendChild(fragment);
 
   count.textContent = "50 / 50";
-  status.textContent =
-    "50 video players created. Use their individual Play controls.";
+  status.textContent = "50 players ready. Tap Play on a screen.";
+});
 
-  generateBtn.disabled = false;
-}
-
-function clearPlayers() {
+clearBtn.addEventListener("click", () => {
   grid.replaceChildren();
   count.textContent = "0 / 50";
-  status.textContent = "All players cleared.";
-}
-
-generateBtn.addEventListener("click", generatePlayers);
-clearBtn.addEventListener("click", clearPlayers);
+  status.textContent = "All screens cleared.";
+});
