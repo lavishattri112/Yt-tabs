@@ -11,7 +11,6 @@ const status = document.getElementById("status");
 function getVideoID(value) {
   try {
     const url = new URL(value.trim());
-
     if (url.protocol !== "https:") return null;
 
     let id = "";
@@ -46,32 +45,20 @@ function createScreen(id, number) {
   const title = document.createElement("p");
   title.textContent = "SCREEN " + number;
 
-  const frameBox = document.createElement("div");
+  const iframe = document.createElement("iframe");
 
-  const playBtn = document.createElement("button");
-  playBtn.textContent = "▶ PLAY";
+  iframe.title = "YouTube Screen " + number;
+  iframe.loading = "lazy";
+  iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+  iframe.allowFullscreen = true;
 
-  playBtn.onclick = () => {
-    if (frameBox.querySelector("iframe")) return;
+  iframe.src =
+    "https://www.youtube-nocookie.com/embed/" +
+    id +
+    "?autoplay=0&mute=1&controls=1&playsinline=1";
 
-    const iframe = document.createElement("iframe");
-
-    iframe.src =
-      "https://www.youtube-nocookie.com/embed/" +
-      encodeURIComponent(id) +
-      "?playsinline=1&controls=1&autoplay=1";
-
-    iframe.allow =
-      "autoplay; encrypted-media; picture-in-picture";
-
-    iframe.allowFullscreen = true;
-    iframe.title = "Screen " + number;
-
-    frameBox.appendChild(iframe);
-    playBtn.textContent = "LOADED";
-  };
-
-  card.append(title, playBtn, frameBox);
+  card.appendChild(title);
+  card.appendChild(iframe);
 
   return card;
 }
@@ -96,7 +83,7 @@ function generateAll() {
 
   count.textContent = "50 / 50";
   status.textContent =
-    "All 50 players created. Playback is individually controlled.";
+    "50 muted video players loaded. Use Play individually.";
 }
 
 generateBtn.addEventListener("click", generateAll);
