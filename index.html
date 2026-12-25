@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>50 Screen Video Wall</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h2>▶ 50 Screen Video Wall</h2>
+    <span id="count">0 / 50</span>
+  </header>
+
+  <main>
+    <div class="controls">
+      <input id="videoURL"
+        placeholder="Paste YouTube URL here">
+
+      <button id="generate">Generate 50 Screens</button>
+      <p id="status">Enter a YouTube URL to begin.</p>
+    </div>
+
+    <section class="player-section">
+      <h3>Selected Screen</h3>
+      <div id="player">
+        <p>Select any screen below to play the video.</p>
+      </div>
+    </section>
+
+    <h3 class="heading">All 50 Screens</h3>
+    <section id="screenGrid" class="screen-grid"></section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
