@@ -20,7 +20,7 @@ function getVideoID(value) {
       id = url.pathname.split("/")[1];
     } else if (
       ["youtube.com", "www.youtube.com",
-       "m.youtube.com", "music.youtube.com"].includes(url.hostname)
+       "m.youtube.com"].includes(url.hostname)
     ) {
       if (url.pathname === "/watch") {
         id = url.searchParams.get("v");
@@ -34,29 +34,25 @@ function getVideoID(value) {
 
     return /^[a-zA-Z0-9_-]{11}$/.test(id || "")
       ? id : null;
-
   } catch {
     return null;
   }
 }
 
-function createPlayer(id, number) {
+function createScreen(id, number) {
   const card = document.createElement("div");
   card.className = "video-card";
 
   const title = document.createElement("p");
   title.textContent = "SCREEN " + number;
 
-  const play = document.createElement("button");
-  play.textContent = "▶ PLAY VIDEO";
+  const frameBox = document.createElement("div");
 
-  play.style.width = "100%";
-  play.style.marginBottom = "5px";
+  const playBtn = document.createElement("button");
+  playBtn.textContent = "▶ PLAY";
 
-  const container = document.createElement("div");
-
-  play.addEventListener("click", () => {
-    if (container.querySelector("iframe")) return;
+  playBtn.onclick = () => {
+    if (frameBox.querySelector("iframe")) return;
 
     const iframe = document.createElement("iframe");
 
@@ -65,27 +61,26 @@ function createPlayer(id, number) {
       encodeURIComponent(id) +
       "?playsinline=1&controls=1&autoplay=1";
 
-    iframe.title = "Video screen " + number;
     iframe.allow =
       "autoplay; encrypted-media; picture-in-picture";
+
     iframe.allowFullscreen = true;
+    iframe.title = "Screen " + number;
 
-    container.appendChild(iframe);
-    play.textContent = "PLAYER LOADED";
-  });
+    frameBox.appendChild(iframe);
+    playBtn.textContent = "LOADED";
+  };
 
-  card.appendChild(title);
-  card.appendChild(play);
-  card.appendChild(container);
+  card.append(title, playBtn, frameBox);
 
   return card;
 }
 
-generateBtn.addEventListener("click", () => {
+function generateAll() {
   const id = getVideoID(input.value);
 
   if (!id) {
-    status.textContent = "Invalid YouTube URL!";
+    status.textContent = "Enter a valid YouTube URL.";
     return;
   }
 
@@ -94,14 +89,17 @@ generateBtn.addEventListener("click", () => {
   const fragment = document.createDocumentFragment();
 
   for (let i = 1; i <= 50; i++) {
-    fragment.appendChild(createPlayer(id, i));
+    fragment.appendChild(createScreen(id, i));
   }
 
   grid.appendChild(fragment);
 
   count.textContent = "50 / 50";
-  status.textContent = "50 players ready. Tap Play on a screen.";
-});
+  status.textContent =
+    "All 50 players created. Playback is individually controlled.";
+}
+
+generateBtn.addEventListener("click", generateAll);
 
 clearBtn.addEventListener("click", () => {
   grid.replaceChildren();
