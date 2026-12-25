@@ -1,7 +1,9 @@
 
+"use strict";
+
 const input = document.getElementById("videoURL");
-const generate = document.getElementById("generate");
-const clear = document.getElementById("clear");
+const generateBtn = document.getElementById("generate");
+const clearBtn = document.getElementById("clear");
 const grid = document.getElementById("videoGrid");
 const count = document.getElementById("count");
 const status = document.getElementById("status");
@@ -12,80 +14,94 @@ function getVideoID(value) {
 
     if (url.protocol !== "https:") return null;
 
+    const host = url.hostname.toLowerCase();
     let id = "";
 
-    if (url.hostname === "youtu.be") {
+    if (host === "youtu.be") {
       id = url.pathname.split("/")[1];
     } else if (
       ["youtube.com", "www.youtube.com",
-       "m.youtube.com"].includes(url.hostname)
+       "m.youtube.com", "music.youtube.com"].includes(host)
     ) {
       if (url.pathname === "/watch") {
-        id = url.searchParams.get("v");
+        id = url.searchParams.get("v") || "";
       } else {
         const parts = url.pathname.split("/");
         if (["embed", "shorts", "live"].includes(parts[1])) {
-          id = parts[2];
+          id = parts[2] || "";
         }
       }
+    } else {
+      return null;
     }
 
-    return /^[a-zA-Z0-9_-]{11}$/.test(id || "")
-      ? id : null;
+    return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
 
-  } catch {
+  } catch (error) {
     return null;
   }
 }
 
-function makePlayers(id) {
-  grid.replaceChildren();
+function createPlayer(id, number) {
+  const card = document.createElement("div");
+  card.className = "video-card";
 
-  for (let i = 1; i <= 50; i++) {
-    const card = document.createElement("div");
-    card.className = "video-card";
+  const title = document.createElement("p");
+  title.textContent = "VIDEO PLAYER " + number;
 
-    const iframe = document.createElement("iframe");
+  const iframe = document.createElement("iframe");
 
-    iframe.title = "YouTube player " + i;
-    iframe.loading = "lazy";
-    iframe.allow =r
-      "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";
-    iframe.allowFullscreen = true;
+  iframe.title = "YouTube video player " + number;
+  iframe.loading = "lazy";
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.allow =
+    "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
 
-    // Each card receives its own independent player.
-    // Playback is initiated manually by the viewer.
-    iframe.src =
-      "https://www.youtube-nocookie.com/embed/"f+
-      encodeURIComponent(id) +
-      "?playsinline=1&autoplay=0&controls=1";
+  iframe.src =
+    "https://www.youtube-nocookie.com/embed/" +
+    encodeURIComponent(id) +
+    "?playsinline=1&controls=1&autoplay=0";
 
-    const label = document.createElement("p");
-    label.textContent = "VIDEO PLAYER " + i;
+  card.appendChild(title);
+  card.appendChild(iframe);
 
-    card.appendChild(iframe);
-    card.appendChild(label);
-
-    grid.appendChild(card);
-  }
-
-  count.textContent = "50 / 50";
-  status.textContent = "50 players created. Press Play individually.";
+  return card;
 }
 
-generate.addEventListener("click", () => {
+function generatePlayers() {
   const id = getVideoID(input.value);
 
   if (!id) {
-    status.textContent = "Invalid YouTube URL!";
+    status.textContent = "ERROR: Enter a valid YouTube URL.";
     return;
   }
 
-  makePlayers(id);
-});
+  generateBtn.disabled = true;
+  status.textContent = "Creating video players...";
 
-clear.addEventListener("click", () => {
+  grid.replaceChildren();
+
+  const fragment = document.createDocumentFragment();
+
+  for (let i = 1; i <= 50; i++) {
+    fragment.appendChild(createPlayer(id, i));
+  }
+
+  grid.appendChild(fragment);
+
+  count.textContent = "50 / 50";
+  status.textContent =
+    "50 video players created. Use their individual Play controls.";
+
+  generateBtn.disabled = false;
+}
+
+function clearPlayers() {
   grid.replaceChildren();
   count.textContent = "0 / 50";
   status.textContent = "All players cleared.";
-});
+}
+
+generateBtn.addEventListener("click", generatePlayers);
+clearBtn.addEventListener("click", clearPlayers);
